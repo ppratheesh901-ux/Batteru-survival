@@ -127,13 +127,27 @@
       }
     }
 
-    // Move active hazards (inactive during tutorial)
+    // Passive battery drain
+    state.battery = Math.max(0, state.battery - dt * 1.8);
+
+    // Move active hazards (inactive during tutorial) and check collisions
     for (const h of state.hazards) {
       if (!h.active) continue;
       h.x += h.vx * dt;
       h.y += h.vy * dt;
       if (h.x < h.radius || h.x > canvas.width - h.radius) h.vx *= -1;
       if (h.y < h.radius || h.y > canvas.height - h.radius) h.vy *= -1;
+
+      const dist = Math.hypot(h.x - state.player.x, h.y - state.player.y);
+      if (dist < h.radius + state.player.radius + 8) {
+        const mitigation = 1 - (state.defPower / 100) * 0.75;
+        state.battery = Math.max(0, state.battery - dt * 28 * mitigation);
+      }
+    }
+
+    updateBatteryUI();
+    if (state.battery <= 0) {
+      state.running = false;
     }
   }
 
