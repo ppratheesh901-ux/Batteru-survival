@@ -33,8 +33,18 @@
     </header>
 
     <main class="stage-wrap">
-      <canvas id="game-canvas" width="900" height="560"></canvas>
+      <canvas id="game-canvas" width="960" height="540"></canvas>
     </main>
+
+    <footer class="footer-bar">
+      <p class="instructions">
+        Move pointer to aim • Slide Nav/Def to balance speed vs. shield • Keep battery alive
+      </p>
+      <div class="footer-actions">
+        <span id="pointer-readout" class="pointer-readout">Pointer: --, --</span>
+        <button id="retry-btn" type="button">Retry</button>
+      </div>
+    </footer>
   </div>
 
   <script src="game.js"></script>

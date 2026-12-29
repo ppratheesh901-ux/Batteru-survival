@@ -3,11 +3,13 @@
   const ctx = canvas.getContext("2d");
 
   const startBtn = document.getElementById("start-btn");
+  const retryBtn = document.getElementById("retry-btn");
   const powerSlider = document.getElementById("power-slider");
   const navPctEl = document.getElementById("nav-pct");
   const defPctEl = document.getElementById("def-pct");
   const batteryFillEl = document.getElementById("battery-fill");
   const batteryTextEl = document.getElementById("battery-text");
+  const pointerReadoutEl = document.getElementById("pointer-readout");
 
   const state = {
     running: false,
@@ -15,6 +17,11 @@
     navPower: 50,
     defPower: 50,
     lastTime: 0,
+    pointer: {
+      x: canvas.width / 2,
+      y: canvas.height / 2,
+      active: false,
+    },
     player: {
       x: canvas.width / 2,
       y: canvas.height / 2,
@@ -22,6 +29,24 @@
       angle: 0,
     },
   };
+
+  function getCanvasPoint(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * canvas.width;
+    const y = ((clientY - rect.top) / rect.height) * canvas.height;
+    return {
+      x: Math.max(0, Math.min(canvas.width, x)),
+      y: Math.max(0, Math.min(canvas.height, y)),
+    };
+  }
+
+  function handlePointerMove(event) {
+    const pt = getCanvasPoint(event.clientX, event.clientY);
+    state.pointer.x = pt.x;
+    state.pointer.y = pt.y;
+    state.pointer.active = true;
+    pointerReadoutEl.textContent = `Pointer: ${Math.round(pt.x)}, ${Math.round(pt.y)}`;
+  }
 
   function updatePowerUI() {
     state.navPower = Number(powerSlider.value);
@@ -49,8 +74,14 @@
   function update(dt) {
     if (!state.running) return;
 
-    // Gentle idle rotation scaled by navigation power
-    state.player.angle += dt * (0.5 + (state.navPower / 100) * 1.5);
+    // Gentle idle rotation or aim toward pointer
+    if (state.pointer.active) {
+      const dx = state.pointer.x - state.player.x;
+      const dy = state.pointer.y - state.player.y;
+      state.player.angle = Math.atan2(dy, dx);
+    } else {
+      state.player.angle += dt * (0.5 + (state.navPower / 100) * 1.5);
+    }
   }
 
   function draw() {
@@ -114,6 +145,9 @@
 
   powerSlider.addEventListener("input", updatePowerUI);
   startBtn.addEventListener("click", startGame);
+  retryBtn.addEventListener("click", startGame);
+  canvas.addEventListener("pointermove", handlePointerMove);
+  canvas.addEventListener("pointerdown", handlePointerMove);
 
   updatePowerUI();
   updateBatteryUI();

@@ -16,10 +16,12 @@ body {
 }
 
 .game-shell {
-  width: min(960px, 96vw);
+  width: min(1000px, 96vw);
+  height: 96vh;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .hud-bar {
@@ -99,15 +101,65 @@ body {
 }
 
 .stage-wrap {
+  flex: 1;
+  min-height: 0;
   display: flex;
+  align-items: center;
   justify-content: center;
 }
 
 #game-canvas {
   width: 100%;
-  height: auto;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
   background: radial-gradient(circle at center, #111927 0%, #090d14 100%);
   border: 1px solid #243044;
   border-radius: 10px;
   display: block;
+  cursor: crosshair;
+}
+
+.footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px;
+  background: #131a26;
+  border: 1px solid #243044;
+  border-radius: 10px;
+  font-size: 0.85rem;
+}
+
+.instructions {
+  color: #9fb1c7;
+}
+
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pointer-readout {
+  color: #7ee787;
+  font-variant-numeric: tabular-nums;
+}
+
+#retry-btn {
+  background: #1f6feb;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#retry-btn:hover {
+  background: #388bfd;
 }
