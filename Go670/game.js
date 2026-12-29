@@ -68,6 +68,27 @@
     batteryTextEl.textContent = `${Math.ceil(pct)}%`;
   }
 
+  function handlePointerDown(event) {
+    handlePointerMove(event);
+    if (!state.running) return;
+
+    const pt = getCanvasPoint(event.clientX, event.clientY);
+    for (const node of state.powerNodes) {
+      const dist = Math.hypot(pt.x - node.position.x, pt.y - node.position.y);
+      if (dist <= node.shape.radius) {
+        if (node.state === "idle") {
+          node.state = "selected";
+        } else if (node.state === "selected") {
+          node.state = "complete";
+          powerSlider.value = node.id === "nav" ? "75" : "25";
+          updatePowerUI();
+        } else {
+          node.state = node.resetValue.state;
+        }
+      }
+    }
+  }
+
   function spawnSceneObjects() {
     state.cells = [
       { x: canvas.width * 0.72, y: canvas.height * 0.38, radius: 12, collected: false },
@@ -106,6 +127,8 @@
     state.player.x = canvas.width / 2;
     state.player.y = canvas.height / 2;
     state.lastTime = performance.now();
+    powerSlider.value = "50";
+    updatePowerUI();
     spawnSceneObjects();
     startBtn.textContent = "Restart";
     updateBatteryUI();
@@ -314,7 +337,7 @@
   startBtn.addEventListener("click", startGame);
   retryBtn.addEventListener("click", startGame);
   canvas.addEventListener("pointermove", handlePointerMove);
-  canvas.addEventListener("pointerdown", handlePointerMove);
+  canvas.addEventListener("pointerdown", handlePointerDown);
 
   updatePowerUI();
   updateBatteryUI();
