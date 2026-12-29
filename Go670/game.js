@@ -203,6 +203,27 @@
     updatePowerUI();
     spawnSceneObjects();
     startBtn.textContent = "Restart";
+    // Timed pulse obstacle (warning -> active -> recovery)
+    if (state.pulseObstacle.enabled) {
+      const p = state.pulseObstacle;
+      p.timer += dt;
+      if (p.phase === "recovery" && p.timer >= 2.5) {
+        p.phase = "warning";
+        p.timer = 0;
+      } else if (p.phase === "warning" && p.timer >= 1.5) {
+        p.phase = "active";
+        p.timer = 0;
+      } else if (p.phase === "active" && p.timer >= 2.0) {
+        p.phase = "recovery";
+        p.timer = 0;
+      }
+
+      if (p.phase === "active" && isWithinCircleBounds(p.x, p.y, p.radius, state.player.x, state.player.y, state.player.radius)) {
+        const mitigation = 1 - (state.defPower / 100) * 0.75;
+        state.battery = Math.max(0, state.battery - dt * 32 * mitigation);
+      }
+    }
+
     updateBatteryUI();
   }
 
@@ -267,7 +288,28 @@
         cell.credited = true;
         state.battery = Math.min(100, state.battery + 20);
         state.score += 100;
-        updateBatteryUI();
+        // Timed pulse obstacle (warning -> active -> recovery)
+    if (state.pulseObstacle.enabled) {
+      const p = state.pulseObstacle;
+      p.timer += dt;
+      if (p.phase === "recovery" && p.timer >= 2.5) {
+        p.phase = "warning";
+        p.timer = 0;
+      } else if (p.phase === "warning" && p.timer >= 1.5) {
+        p.phase = "active";
+        p.timer = 0;
+      } else if (p.phase === "active" && p.timer >= 2.0) {
+        p.phase = "recovery";
+        p.timer = 0;
+      }
+
+      if (p.phase === "active" && isWithinCircleBounds(p.x, p.y, p.radius, state.player.x, state.player.y, state.player.radius)) {
+        const mitigation = 1 - (state.defPower / 100) * 0.75;
+        state.battery = Math.max(0, state.battery - dt * 32 * mitigation);
+      }
+    }
+
+    updateBatteryUI();
 
         const collectedCount = state.cells.filter((c) => c.collected).length;
         if (collectedCount >= state.levelGoal) {
@@ -279,7 +321,28 @@
               : "Level 2 Complete! Comet Arena Survived";
           state.actionFeedback = `Level ${state.level} Complete!`;
           if (state.level === 1) nextBtn.hidden = false;
-          updateBatteryUI();
+          // Timed pulse obstacle (warning -> active -> recovery)
+    if (state.pulseObstacle.enabled) {
+      const p = state.pulseObstacle;
+      p.timer += dt;
+      if (p.phase === "recovery" && p.timer >= 2.5) {
+        p.phase = "warning";
+        p.timer = 0;
+      } else if (p.phase === "warning" && p.timer >= 1.5) {
+        p.phase = "active";
+        p.timer = 0;
+      } else if (p.phase === "active" && p.timer >= 2.0) {
+        p.phase = "recovery";
+        p.timer = 0;
+      }
+
+      if (p.phase === "active" && isWithinCircleBounds(p.x, p.y, p.radius, state.player.x, state.player.y, state.player.radius)) {
+        const mitigation = 1 - (state.defPower / 100) * 0.75;
+        state.battery = Math.max(0, state.battery - dt * 32 * mitigation);
+      }
+    }
+
+    updateBatteryUI();
           return;
         }
 
@@ -321,6 +384,27 @@
       if (isWithinCircleBounds(c.x, c.y, c.radius, state.player.x, state.player.y, state.player.radius + 6)) {
         const mitigation = 1 - (state.defPower / 100) * 0.75;
         state.battery = Math.max(0, state.battery - dt * 36 * mitigation);
+      }
+    }
+
+    // Timed pulse obstacle (warning -> active -> recovery)
+    if (state.pulseObstacle.enabled) {
+      const p = state.pulseObstacle;
+      p.timer += dt;
+      if (p.phase === "recovery" && p.timer >= 2.5) {
+        p.phase = "warning";
+        p.timer = 0;
+      } else if (p.phase === "warning" && p.timer >= 1.5) {
+        p.phase = "active";
+        p.timer = 0;
+      } else if (p.phase === "active" && p.timer >= 2.0) {
+        p.phase = "recovery";
+        p.timer = 0;
+      }
+
+      if (p.phase === "active" && isWithinCircleBounds(p.x, p.y, p.radius, state.player.x, state.player.y, state.player.radius)) {
+        const mitigation = 1 - (state.defPower / 100) * 0.75;
+        state.battery = Math.max(0, state.battery - dt * 32 * mitigation);
       }
     }
 
@@ -510,10 +594,52 @@
 
     if (event.key === "1") {
       triggerPowerNodeAction("nav");
-      updateBatteryUI();
+      // Timed pulse obstacle (warning -> active -> recovery)
+    if (state.pulseObstacle.enabled) {
+      const p = state.pulseObstacle;
+      p.timer += dt;
+      if (p.phase === "recovery" && p.timer >= 2.5) {
+        p.phase = "warning";
+        p.timer = 0;
+      } else if (p.phase === "warning" && p.timer >= 1.5) {
+        p.phase = "active";
+        p.timer = 0;
+      } else if (p.phase === "active" && p.timer >= 2.0) {
+        p.phase = "recovery";
+        p.timer = 0;
+      }
+
+      if (p.phase === "active" && isWithinCircleBounds(p.x, p.y, p.radius, state.player.x, state.player.y, state.player.radius)) {
+        const mitigation = 1 - (state.defPower / 100) * 0.75;
+        state.battery = Math.max(0, state.battery - dt * 32 * mitigation);
+      }
+    }
+
+    updateBatteryUI();
     } else if (event.key === "2") {
       triggerPowerNodeAction("def");
-      updateBatteryUI();
+      // Timed pulse obstacle (warning -> active -> recovery)
+    if (state.pulseObstacle.enabled) {
+      const p = state.pulseObstacle;
+      p.timer += dt;
+      if (p.phase === "recovery" && p.timer >= 2.5) {
+        p.phase = "warning";
+        p.timer = 0;
+      } else if (p.phase === "warning" && p.timer >= 1.5) {
+        p.phase = "active";
+        p.timer = 0;
+      } else if (p.phase === "active" && p.timer >= 2.0) {
+        p.phase = "recovery";
+        p.timer = 0;
+      }
+
+      if (p.phase === "active" && isWithinCircleBounds(p.x, p.y, p.radius, state.player.x, state.player.y, state.player.radius)) {
+        const mitigation = 1 - (state.defPower / 100) * 0.75;
+        state.battery = Math.max(0, state.battery - dt * 32 * mitigation);
+      }
+    }
+
+    updateBatteryUI();
     } else if (event.key === "r" || event.key === "R") {
       startGame();
     }
