@@ -11,6 +11,9 @@
   const batteryTextEl = document.getElementById("battery-text");
   const unitsReadoutEl = document.getElementById("units-readout");
   const pointerReadoutEl = document.getElementById("pointer-readout");
+  const progressTextEl = document.getElementById("progress-text");
+  const timeTextEl = document.getElementById("time-text");
+  const scoreTextEl = document.getElementById("score-text");
 
   const state = {
     running: false,
@@ -19,6 +22,10 @@
     selectionCost: 2,
     pendingAction: null,
     actionFeedback: "",
+    elapsedTime: 0,
+    score: 0,
+    levelGoal: 2,
+    levelComplete: false,
     navPower: 50,
     defPower: 50,
     lastTime: 0,
@@ -81,6 +88,10 @@
         ? `Next: ${state.availableUnits - state.selectionCost}`
         : "Short";
     unitsReadoutEl.textContent = `Units: ${state.availableUnits} (${preview})`;
+    const collectedCount = state.cells.filter((c) => c.collected).length;
+    progressTextEl.textContent = `${collectedCount}/${state.levelGoal}`;
+    timeTextEl.textContent = `${state.elapsedTime.toFixed(1)}s`;
+    scoreTextEl.textContent = `${Math.floor(state.score)}`;
   }
 
   function triggerPowerNodeAction(nodeId) {
