@@ -434,6 +434,8 @@
     } else if (event.key === "2") {
       triggerPowerNodeAction("def");
       updateBatteryUI();
+    } else if (event.key === "r" || event.key === "R") {
+      startGame();
     }
   }
 
