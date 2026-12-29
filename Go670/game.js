@@ -145,6 +145,10 @@
     state.running = true;
     state.battery = 100;
     state.availableUnits = 10;
+    state.elapsedTime = 0;
+    state.score = 0;
+    state.levelComplete = false;
+    state.actionFeedback = "";
     state.heldKeys.clear();
     state.tutorial.active = true;
     state.tutorial.firstInteractionDone = false;
@@ -159,7 +163,9 @@
   }
 
   function update(dt) {
-    if (!state.running) return;
+    if (!state.running || state.levelComplete) return;
+
+    state.elapsedTime += dt;
 
     // Level 1 mechanic: process pending power allocation in update()
     if (state.pendingAction) {
@@ -216,7 +222,17 @@
         cell.collected = true;
         cell.credited = true;
         state.battery = Math.min(100, state.battery + 20);
+        state.score += 100;
         updateBatteryUI();
+
+        const collectedCount = state.cells.filter((c) => c.collected).length;
+        if (collectedCount >= state.levelGoal) {
+          state.levelComplete = true;
+          state.running = false;
+          state.actionFeedback = "Level 1 Complete!";
+          updateBatteryUI();
+          return;
+        }
 
         if (state.tutorial.active && !state.tutorial.firstInteractionDone) {
           state.tutorial.firstInteractionDone = true;
