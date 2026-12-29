@@ -43,6 +43,10 @@
     powerNodes: [],
   };
 
+  function isWithinCircleBounds(ax, ay, ar, bx, by, br) {
+    return Math.hypot(ax - bx, ay - by) <= ar + br;
+  }
+
   function getCanvasPoint(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     const x = ((clientX - rect.left) / rect.width) * canvas.width;
@@ -186,12 +190,21 @@
       state.player.angle += dt * (0.5 + (state.navPower / 100) * 1.5);
     }
 
-    // Collect energy cells
+    // Collect energy cells using sprite bounds (prevent double credits)
     for (const cell of state.cells) {
-      if (cell.collected) continue;
-      const d = Math.hypot(cell.x - state.player.x, cell.y - state.player.y);
-      if (d < state.player.radius + cell.radius) {
+      if (cell.collected || cell.credited) continue;
+      if (
+        isWithinCircleBounds(
+          cell.x,
+          cell.y,
+          cell.radius,
+          state.player.x,
+          state.player.y,
+          state.player.radius
+        )
+      ) {
         cell.collected = true;
+        cell.credited = true;
         state.battery = Math.min(100, state.battery + 20);
         updateBatteryUI();
 
