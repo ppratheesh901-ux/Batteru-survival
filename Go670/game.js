@@ -34,6 +34,7 @@
     },
     cells: [],
     hazards: [],
+    powerNodes: [],
   };
 
   function getCanvasPoint(clientX, clientY) {
@@ -76,6 +77,24 @@
       { x: 180, y: 140, vx: 70, vy: 55, radius: 15, active: false },
       { x: 780, y: 420, vx: -65, vy: -50, radius: 15, active: false },
       { x: 760, y: 130, vx: -55, vy: 65, radius: 15, active: false },
+    ];
+    state.powerNodes = [
+      {
+        id: "nav",
+        label: "NAV",
+        position: { x: 120, y: 440 },
+        shape: { type: "circle", radius: 28 },
+        state: "idle",
+        resetValue: { state: "idle", navPower: 50 },
+      },
+      {
+        id: "def",
+        label: "DEF",
+        position: { x: 840, y: 440 },
+        shape: { type: "circle", radius: 28 },
+        state: "idle",
+        resetValue: { state: "idle", defPower: 50 },
+      },
     ];
   }
 
@@ -168,6 +187,39 @@
       ctx.moveTo(0, y);
       ctx.lineTo(canvas.width, y);
       ctx.stroke();
+    }
+
+    // Interactive power-allocation nodes (idle, selected, complete)
+    for (const node of state.powerNodes) {
+      const { x, y } = node.position;
+      const r = node.shape.radius;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+
+      if (node.state === "selected") {
+        ctx.fillStyle = "rgba(88, 166, 255, 0.35)";
+        ctx.strokeStyle = "#58a6ff";
+        ctx.lineWidth = 4;
+      } else if (node.state === "complete") {
+        ctx.fillStyle = "rgba(63, 185, 80, 0.35)";
+        ctx.strokeStyle = "#3fb950";
+        ctx.lineWidth = 3;
+      } else {
+        ctx.fillStyle = "rgba(19, 26, 38, 0.85)";
+        ctx.strokeStyle = "#485b78";
+        ctx.lineWidth = 2;
+      }
+
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#e6edf3";
+      ctx.font = "700 12px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(node.label, x, y + 4);
+      ctx.restore();
     }
 
     // Usable energy cells (high contrast)
