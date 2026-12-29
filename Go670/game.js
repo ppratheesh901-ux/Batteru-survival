@@ -156,6 +156,7 @@
     state.tutorial.firstInteractionDone = false;
     state.player.x = canvas.width / 2;
     state.player.y = canvas.height / 2;
+    state.pointer.active = false;
     state.lastTime = performance.now();
     powerSlider.value = "50";
     updatePowerUI();
