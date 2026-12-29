@@ -17,6 +17,8 @@
     battery: 100,
     availableUnits: 10,
     selectionCost: 2,
+    pendingAction: null,
+    actionFeedback: "",
     navPower: 50,
     defPower: 50,
     lastTime: 0,
@@ -75,22 +77,7 @@
 
   function triggerPowerNodeAction(nodeId) {
     if (!state.running) return;
-    if (state.availableUnits < state.selectionCost) return;
-
-    const node = state.powerNodes.find((n) => n.id === nodeId);
-    if (!node) return;
-
-    state.availableUnits -= state.selectionCost;
-
-    if (node.state === "idle") {
-      node.state = "selected";
-    } else if (node.state === "selected") {
-      node.state = "complete";
-      powerSlider.value = node.id === "nav" ? "75" : "25";
-      updatePowerUI();
-    } else {
-      node.state = node.resetValue.state;
-    }
+    state.pendingAction = nodeId;
   }
 
   function handlePointerDown(event) {
@@ -155,6 +142,30 @@
 
   function update(dt) {
     if (!state.running) return;
+
+    // Level 1 mechanic: process pending power allocation in update()
+    if (state.pendingAction) {
+      const nodeId = state.pendingAction;
+      state.pendingAction = null;
+      const node = state.powerNodes.find((n) => n.id === nodeId);
+      if (node && state.availableUnits >= state.selectionCost) {
+        state.availableUnits -= state.selectionCost;
+        if (node.state === "idle") {
+          node.state = "selected";
+          state.actionFeedback = `${node.label} selected (-${state.selectionCost} units)`;
+        } else if (node.state === "selected") {
+          node.state = "complete";
+          powerSlider.value = node.id === "nav" ? "75" : "25";
+          updatePowerUI();
+          state.actionFeedback = `${node.label} locked: Nav ${state.navPower}% / Def ${state.defPower}%`;
+        } else {
+          node.state = node.resetValue.state;
+          state.actionFeedback = `${node.label} reset`;
+        }
+      } else if (node) {
+        state.actionFeedback = `Need ${state.selectionCost} units (have ${state.availableUnits})`;
+      }
+    }
 
     // Move toward pointer scaled by navigation power
     if (state.pointer.active) {
