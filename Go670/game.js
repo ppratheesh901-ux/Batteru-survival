@@ -94,8 +94,7 @@
 
     const pt = getCanvasPoint(event.clientX, event.clientY);
     for (const node of state.powerNodes) {
-      const dist = Math.hypot(pt.x - node.position.x, pt.y - node.position.y);
-      if (dist <= node.shape.radius) {
+      if (isWithinCircleBounds(pt.x, pt.y, 0, node.position.x, node.position.y, node.shape.radius)) {
         triggerPowerNodeAction(node.id);
       }
     }
