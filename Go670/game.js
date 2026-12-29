@@ -14,9 +14,12 @@
   const state = {
     running: false,
     battery: 100,
+    availableUnits: 10,
+    selectionCost: 2,
     navPower: 50,
     defPower: 50,
     lastTime: 0,
+    heldKeys: new Set(),
     tutorial: {
       active: true,
       firstInteractionDone: false,
@@ -68,6 +71,26 @@
     batteryTextEl.textContent = `${Math.ceil(pct)}%`;
   }
 
+  function triggerPowerNodeAction(nodeId) {
+    if (!state.running) return;
+    if (state.availableUnits < state.selectionCost) return;
+
+    const node = state.powerNodes.find((n) => n.id === nodeId);
+    if (!node) return;
+
+    state.availableUnits -= state.selectionCost;
+
+    if (node.state === "idle") {
+      node.state = "selected";
+    } else if (node.state === "selected") {
+      node.state = "complete";
+      powerSlider.value = node.id === "nav" ? "75" : "25";
+      updatePowerUI();
+    } else {
+      node.state = node.resetValue.state;
+    }
+  }
+
   function handlePointerDown(event) {
     handlePointerMove(event);
     if (!state.running) return;
@@ -76,15 +99,7 @@
     for (const node of state.powerNodes) {
       const dist = Math.hypot(pt.x - node.position.x, pt.y - node.position.y);
       if (dist <= node.shape.radius) {
-        if (node.state === "idle") {
-          node.state = "selected";
-        } else if (node.state === "selected") {
-          node.state = "complete";
-          powerSlider.value = node.id === "nav" ? "75" : "25";
-          updatePowerUI();
-        } else {
-          node.state = node.resetValue.state;
-        }
+        triggerPowerNodeAction(node.id);
       }
     }
   }
@@ -122,6 +137,8 @@
   function startGame() {
     state.running = true;
     state.battery = 100;
+    state.availableUnits = 10;
+    state.heldKeys.clear();
     state.tutorial.active = true;
     state.tutorial.firstInteractionDone = false;
     state.player.x = canvas.width / 2;
