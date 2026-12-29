@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Battery Survival — Go670</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <header class="hud-bar">
+      <div class="brand">
+        <span class="badge">Go670</span>
+        <h1>Battery Survival</h1>
+      </div>
+
+      <div class="battery-readout">
+        <span>Battery</span>
+        <div class="battery-bar">
+          <div id="battery-fill" class="battery-fill"></div>
+        </div>
+        <span id="battery-text">100%</span>
+      </div>
+
+      <div class="power-controls">
+        <label for="power-slider">
+          Nav <span id="nav-pct">50%</span> / Def <span id="def-pct">50%</span>
+        </label>
+        <input id="power-slider" type="range" min="0" max="100" value="50" />
+      </div>
+
+      <button id="start-btn" type="button">Start</button>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="game-canvas" width="900" height="560"></canvas>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
