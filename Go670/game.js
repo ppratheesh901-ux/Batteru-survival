@@ -4,6 +4,7 @@
 
   const startBtn = document.getElementById("start-btn");
   const retryBtn = document.getElementById("retry-btn");
+  const nextBtn = document.getElementById("next-btn");
   const powerSlider = document.getElementById("power-slider");
   const navPctEl = document.getElementById("nav-pct");
   const defPctEl = document.getElementById("def-pct");
@@ -15,7 +16,13 @@
   const timeTextEl = document.getElementById("time-text");
   const scoreTextEl = document.getElementById("score-text");
 
+  const LEVELS = {
+    1: { goal: 2, units: 10, tutorial: true },
+    2: { goal: 3, units: 12, tutorial: false },
+  };
+
   const state = {
+    level: 1,
     running: false,
     battery: 100,
     availableUnits: 10,
@@ -48,6 +55,7 @@
     },
     cells: [],
     hazards: [],
+    comets: [],
     powerNodes: [],
   };
 
