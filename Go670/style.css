@@ -55,6 +55,19 @@ body {
   border-radius: 999px;
 }
 
+.level-hud {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: #9fb1c7;
+  font-variant-numeric: tabular-nums;
+}
+
+.level-hud strong {
+  color: #e6edf3;
+}
+
 .battery-readout {
   display: flex;
   align-items: center;
