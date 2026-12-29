@@ -57,6 +57,7 @@
     cells: [],
     hazards: [],
     comets: [],
+    pulseObstacle: { enabled: false, phase: "recovery", timer: 0, x: 480, y: 270, radius: 95 },
     powerNodes: [],
   };
 
@@ -146,6 +147,15 @@
           { x: canvas.width + 40, y: 360, vx: -230, vy: 0, radius: 11 },
         ]
       : [];
+
+    state.pulseObstacle = {
+      enabled: isL2,
+      phase: "recovery",
+      timer: 0,
+      x: canvas.width / 2,
+      y: canvas.height / 2,
+      radius: 95,
+    };
 
     state.powerNodes = [
       {
