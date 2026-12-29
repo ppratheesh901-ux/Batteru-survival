@@ -121,15 +121,31 @@
   }
 
   function spawnSceneObjects() {
+    const isL2 = state.level === 2;
     state.cells = [
-      { x: canvas.width * 0.72, y: canvas.height * 0.38, radius: 12, collected: false },
-      { x: canvas.width * 0.25, y: canvas.height * 0.7, radius: 12, collected: false },
+      { x: canvas.width * 0.72, y: canvas.height * 0.38, radius: 12, collected: false, credited: false },
+      { x: canvas.width * 0.25, y: canvas.height * 0.7, radius: 12, collected: false, credited: false },
     ];
+    if (isL2) {
+      state.cells.push({ x: canvas.width * 0.5, y: canvas.height * 0.18, radius: 12, collected: false, credited: false });
+    }
+
     state.hazards = [
-      { x: 180, y: 140, vx: 70, vy: 55, radius: 15, active: false },
-      { x: 780, y: 420, vx: -65, vy: -50, radius: 15, active: false },
-      { x: 760, y: 130, vx: -55, vy: 65, radius: 15, active: false },
+      { x: 180, y: 140, vx: 70, vy: 55, radius: 15, active: isL2 },
+      { x: 780, y: 420, vx: -65, vy: -50, radius: 15, active: isL2 },
+      { x: 760, y: 130, vx: -55, vy: 65, radius: 15, active: isL2 },
     ];
+    if (isL2) {
+      state.hazards.push({ x: 220, y: 410, vx: 80, vy: -60, radius: 15, active: true });
+    }
+
+    state.comets = isL2
+      ? [
+          { x: -40, y: 180, vx: 210, vy: 0, radius: 11 },
+          { x: canvas.width + 40, y: 360, vx: -230, vy: 0, radius: 11 },
+        ]
+      : [];
+
     state.powerNodes = [
       {
         id: "nav",
@@ -150,18 +166,23 @@
     ];
   }
 
-  function startGame() {
+  function startGame(level = 1) {
+    const cfg = LEVELS[level] || LEVELS[1];
+    state.level = level;
+    state.levelGoal = cfg.goal;
     state.running = true;
     state.battery = 100;
-    state.availableUnits = 10;
+    state.availableUnits = cfg.units;
     state.elapsedTime = 0;
     state.score = 0;
     state.levelComplete = false;
     state.endReason = "";
+    state.pendingAction = null;
     state.actionFeedback = "";
     state.heldKeys.clear();
-    state.tutorial.active = true;
-    state.tutorial.firstInteractionDone = false;
+    state.tutorial.active = cfg.tutorial;
+    state.tutorial.firstInteractionDone = !cfg.tutorial;
+    nextBtn.hidden = true;
     state.player.x = canvas.width / 2;
     state.player.y = canvas.height / 2;
     state.pointer.active = false;
@@ -240,8 +261,12 @@
         if (collectedCount >= state.levelGoal) {
           state.levelComplete = true;
           state.running = false;
-          state.endReason = "Level 1 Complete! Battery Survival Mastered";
-          state.actionFeedback = "Level 1 Complete!";
+          state.endReason =
+            state.level === 1
+              ? "Level 1 Complete! Battery Survival Mastered"
+              : "Level 2 Complete! Comet Arena Survived";
+          state.actionFeedback = `Level ${state.level} Complete!`;
+          if (state.level === 1) nextBtn.hidden = false;
           updateBatteryUI();
           return;
         }
@@ -269,6 +294,17 @@
       if (dist < h.radius + state.player.radius + 8) {
         const mitigation = 1 - (state.defPower / 100) * 0.75;
         state.battery = Math.max(0, state.battery - dt * 28 * mitigation);
+      }
+    }
+
+    // Competing Level 2 comet hazard pattern
+    for (const c of state.comets) {
+      c.x += c.vx * dt;
+      if (c.vx > 0 && c.x > canvas.width + 40) c.x = -40;
+      if (c.vx < 0 && c.x < -40) c.x = canvas.width + 40;
+      if (isWithinCircleBounds(c.x, c.y, c.radius, state.player.x, state.player.y, state.player.radius + 6)) {
+        const mitigation = 1 - (state.defPower / 100) * 0.75;
+        state.battery = Math.max(0, state.battery - dt * 36 * mitigation);
       }
     }
 
@@ -344,6 +380,25 @@
       ctx.fillStyle = "#3fb950";
       ctx.fill();
       ctx.strokeStyle = "#aff5b4";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Level 2 comet hazard lanes & comets
+    for (const c of state.comets) {
+      ctx.strokeStyle = "rgba(255, 166, 87, 0.2)";
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(0, c.y);
+      ctx.lineTo(canvas.width, c.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, c.radius, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffa657";
+      ctx.fill();
+      ctx.strokeStyle = "#ffd8b5";
       ctx.lineWidth = 2;
       ctx.stroke();
     }
@@ -457,8 +512,9 @@
   }
 
   powerSlider.addEventListener("input", updatePowerUI);
-  startBtn.addEventListener("click", startGame);
-  retryBtn.addEventListener("click", startGame);
+  startBtn.addEventListener("click", () => startGame(1));
+  retryBtn.addEventListener("click", () => startGame(state.level));
+  nextBtn.addEventListener("click", () => startGame(2));
   canvas.addEventListener("pointermove", handlePointerMove);
   canvas.addEventListener("pointerdown", handlePointerDown);
   window.addEventListener("keydown", handleKeyDown);
