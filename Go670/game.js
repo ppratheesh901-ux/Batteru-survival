@@ -9,6 +9,7 @@
   const defPctEl = document.getElementById("def-pct");
   const batteryFillEl = document.getElementById("battery-fill");
   const batteryTextEl = document.getElementById("battery-text");
+  const unitsReadoutEl = document.getElementById("units-readout");
   const pointerReadoutEl = document.getElementById("pointer-readout");
 
   const state = {
@@ -69,6 +70,7 @@
     const pct = Math.max(0, Math.min(100, state.battery));
     batteryFillEl.style.width = `${pct}%`;
     batteryTextEl.textContent = `${Math.ceil(pct)}%`;
+    unitsReadoutEl.textContent = `Units: ${state.availableUnits}`;
   }
 
   function triggerPowerNodeAction(nodeId) {
@@ -350,11 +352,36 @@
     requestAnimationFrame(gameLoop);
   }
 
+  function handleKeyDown(event) {
+    if (event.repeat) return;
+    if (state.heldKeys.has(event.code)) return;
+    state.heldKeys.add(event.code);
+
+    if (event.key === "1") {
+      triggerPowerNodeAction("nav");
+      updateBatteryUI();
+    } else if (event.key === "2") {
+      triggerPowerNodeAction("def");
+      updateBatteryUI();
+    }
+  }
+
+  function handleKeyUp(event) {
+    state.heldKeys.delete(event.code);
+  }
+
+  function clearHeldInputs() {
+    state.heldKeys.clear();
+  }
+
   powerSlider.addEventListener("input", updatePowerUI);
   startBtn.addEventListener("click", startGame);
   retryBtn.addEventListener("click", startGame);
   canvas.addEventListener("pointermove", handlePointerMove);
   canvas.addEventListener("pointerdown", handlePointerDown);
+  window.addEventListener("keydown", handleKeyDown);
+  window.addEventListener("keyup", handleKeyUp);
+  window.addEventListener("blur", clearHeldInputs);
 
   updatePowerUI();
   updateBatteryUI();
