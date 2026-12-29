@@ -484,6 +484,33 @@
       ctx.stroke();
     }
 
+    // Timed pulse obstacle (warning, active, recovery)
+    if (state.pulseObstacle.enabled) {
+      const p = state.pulseObstacle;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      if (p.phase === "warning") {
+        ctx.setLineDash([8, 6]);
+        ctx.strokeStyle = "#d29922";
+        ctx.lineWidth = 3;
+        ctx.fillStyle = "rgba(210, 153, 34, 0.12)";
+        ctx.fill();
+        ctx.stroke();
+      } else if (p.phase === "active") {
+        ctx.strokeStyle = "#f85149";
+        ctx.lineWidth = 4;
+        ctx.fillStyle = "rgba(248, 81, 73, 0.25)";
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = "rgba(88, 166, 255, 0.18)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     // Level 2 comet hazard lanes & comets
     for (const c of state.comets) {
       ctx.strokeStyle = "rgba(255, 166, 87, 0.2)";
