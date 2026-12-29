@@ -72,7 +72,11 @@
     const pct = Math.max(0, Math.min(100, state.battery));
     batteryFillEl.style.width = `${pct}%`;
     batteryTextEl.textContent = `${Math.ceil(pct)}%`;
-    unitsReadoutEl.textContent = `Units: ${state.availableUnits}`;
+    const preview =
+      state.availableUnits >= state.selectionCost
+        ? `Next: ${state.availableUnits - state.selectionCost}`
+        : "Short";
+    unitsReadoutEl.textContent = `Units: ${state.availableUnits} (${preview})`;
   }
 
   function triggerPowerNodeAction(nodeId) {
@@ -342,6 +346,13 @@
       ctx.font = "600 14px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("Hint: Move pointer to collect the green battery cell", canvas.width / 2, 44);
+    }
+
+    if (state.running && state.actionFeedback) {
+      ctx.fillStyle = "#7ee787";
+      ctx.font = "600 13px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(state.actionFeedback, canvas.width / 2, canvas.height - 20);
     }
 
     if (!state.running) {
