@@ -17,8 +17,8 @@
   const scoreTextEl = document.getElementById("score-text");
 
   const LEVELS = {
-    1: { goal: 2, units: 10, tutorial: true },
-    2: { goal: 3, units: 12, tutorial: false },
+    1: { goal: 2, units: 10, tutorial: true, minDefPower: 0 },
+    2: { goal: 3, units: 12, tutorial: false, minDefPower: 50 },
   };
 
   const state = {
@@ -34,6 +34,7 @@
     levelGoal: 2,
     levelComplete: false,
     endReason: "",
+    level2Constraint: { minDefPower: 0, active: false },
     navPower: 50,
     defPower: 50,
     lastTime: 0,
@@ -182,6 +183,7 @@
     state.heldKeys.clear();
     state.tutorial.active = cfg.tutorial;
     state.tutorial.firstInteractionDone = !cfg.tutorial;
+    state.level2Constraint = { minDefPower: cfg.minDefPower, active: level === 2 };
     nextBtn.hidden = true;
     state.player.x = canvas.width / 2;
     state.player.y = canvas.height / 2;
@@ -279,8 +281,12 @@
       }
     }
 
-    // Passive battery drain
+    // Passive battery drain + Level 2-only low-defense overload rule
     state.battery = Math.max(0, state.battery - dt * 1.8);
+    if (state.level2Constraint.active && state.defPower < state.level2Constraint.minDefPower) {
+      state.battery = Math.max(0, state.battery - dt * 4.5);
+      state.actionFeedback = `Level 2 Rule: Keep Def >= ${state.level2Constraint.minDefPower}%!`;
+    }
 
     // Move active hazards (inactive during tutorial) and check collisions
     for (const h of state.hazards) {
