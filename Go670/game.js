@@ -26,6 +26,7 @@
     score: 0,
     levelGoal: 2,
     levelComplete: false,
+    endReason: "",
     navPower: 50,
     defPower: 50,
     lastTime: 0,
@@ -148,6 +149,7 @@
     state.elapsedTime = 0;
     state.score = 0;
     state.levelComplete = false;
+    state.endReason = "";
     state.actionFeedback = "";
     state.heldKeys.clear();
     state.tutorial.active = true;
@@ -229,6 +231,7 @@
         if (collectedCount >= state.levelGoal) {
           state.levelComplete = true;
           state.running = false;
+          state.endReason = "Level 1 Complete! Battery Survival Mastered";
           state.actionFeedback = "Level 1 Complete!";
           updateBatteryUI();
           return;
@@ -263,6 +266,7 @@
     updateBatteryUI();
     if (state.battery <= 0) {
       state.running = false;
+      state.endReason = "Battery Depleted! Power ran out";
     }
   }
 
@@ -395,12 +399,18 @@
     }
 
     if (!state.running) {
-      ctx.fillStyle = "rgba(11, 15, 23, 0.65)";
+      ctx.fillStyle = "rgba(11, 15, 23, 0.72)";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#e6edf3";
+      ctx.fillStyle = state.levelComplete ? "#7ee787" : "#e6edf3";
       ctx.font = "600 22px system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Press Start to Begin", canvas.width / 2, canvas.height / 2 + 64);
+      const title = state.endReason || "Press Start to Begin";
+      ctx.fillText(title, canvas.width / 2, canvas.height / 2 + 54);
+      if (state.endReason) {
+        ctx.fillStyle = "#9fb1c7";
+        ctx.font = "500 14px system-ui, sans-serif";
+        ctx.fillText("Press [R] or click Retry for a clean reset", canvas.width / 2, canvas.height / 2 + 82);
+      }
     }
   }
 
