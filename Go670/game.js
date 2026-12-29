@@ -17,6 +17,10 @@
     navPower: 50,
     defPower: 50,
     lastTime: 0,
+    tutorial: {
+      active: true,
+      firstInteractionDone: false,
+    },
     pointer: {
       x: canvas.width / 2,
       y: canvas.height / 2,
@@ -28,6 +32,8 @@
       radius: 16,
       angle: 0,
     },
+    cells: [],
+    hazards: [],
   };
 
   function getCanvasPoint(clientX, clientY) {
@@ -61,12 +67,27 @@
     batteryTextEl.textContent = `${Math.ceil(pct)}%`;
   }
 
+  function spawnSceneObjects() {
+    state.cells = [
+      { x: canvas.width * 0.72, y: canvas.height * 0.38, radius: 12, collected: false },
+      { x: canvas.width * 0.25, y: canvas.height * 0.7, radius: 12, collected: false },
+    ];
+    state.hazards = [
+      { x: 180, y: 140, vx: 70, vy: 55, radius: 15, active: false },
+      { x: 780, y: 420, vx: -65, vy: -50, radius: 15, active: false },
+      { x: 760, y: 130, vx: -55, vy: 65, radius: 15, active: false },
+    ];
+  }
+
   function startGame() {
     state.running = true;
     state.battery = 100;
+    state.tutorial.active = true;
+    state.tutorial.firstInteractionDone = false;
     state.player.x = canvas.width / 2;
     state.player.y = canvas.height / 2;
     state.lastTime = performance.now();
+    spawnSceneObjects();
     startBtn.textContent = "Restart";
     updateBatteryUI();
   }
@@ -74,33 +95,101 @@
   function update(dt) {
     if (!state.running) return;
 
-    // Gentle idle rotation or aim toward pointer
+    // Move toward pointer scaled by navigation power
     if (state.pointer.active) {
       const dx = state.pointer.x - state.player.x;
       const dy = state.pointer.y - state.player.y;
+      const dist = Math.hypot(dx, dy);
       state.player.angle = Math.atan2(dy, dx);
+      if (dist > 6) {
+        const speed = 90 + (state.navPower / 100) * 190;
+        state.player.x += (dx / dist) * Math.min(dist, speed * dt);
+        state.player.y += (dy / dist) * Math.min(dist, speed * dt);
+      }
     } else {
       state.player.angle += dt * (0.5 + (state.navPower / 100) * 1.5);
+    }
+
+    // Collect energy cells
+    for (const cell of state.cells) {
+      if (cell.collected) continue;
+      const d = Math.hypot(cell.x - state.player.x, cell.y - state.player.y);
+      if (d < state.player.radius + cell.radius) {
+        cell.collected = true;
+        state.battery = Math.min(100, state.battery + 20);
+        updateBatteryUI();
+
+        if (state.tutorial.active && !state.tutorial.firstInteractionDone) {
+          state.tutorial.firstInteractionDone = true;
+          state.tutorial.active = false;
+          for (const h of state.hazards) h.active = true;
+        }
+      }
+    }
+
+    // Move active hazards (inactive during tutorial)
+    for (const h of state.hazards) {
+      if (!h.active) continue;
+      h.x += h.vx * dt;
+      h.y += h.vy * dt;
+      if (h.x < h.radius || h.x > canvas.width - h.radius) h.vx *= -1;
+      if (h.y < h.radius || h.y > canvas.height - h.radius) h.vy *= -1;
     }
   }
 
   function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Subtle grid
-    ctx.strokeStyle = "rgba(36, 48, 68, 0.35)";
+    // Subtle low-contrast background grid
+    ctx.strokeStyle = "rgba(36, 48, 68, 0.25)";
     ctx.lineWidth = 1;
-    for (let x = 0; x <= canvas.width; x += 45) {
+    for (let x = 0; x <= canvas.width; x += 48) {
       ctx.beginPath();
       ctx.moveTo(x, 0);
       ctx.lineTo(x, canvas.height);
       ctx.stroke();
     }
-    for (let y = 0; y <= canvas.height; y += 45) {
+    for (let y = 0; y <= canvas.height; y += 48) {
       ctx.beginPath();
       ctx.moveTo(0, y);
       ctx.lineTo(canvas.width, y);
       ctx.stroke();
+    }
+
+    // Usable energy cells (high contrast)
+    for (const cell of state.cells) {
+      if (cell.collected) continue;
+      ctx.beginPath();
+      ctx.arc(cell.x, cell.y, cell.radius + 5, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(63, 185, 80, 0.2)";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(cell.x, cell.y, cell.radius, 0, Math.PI * 2);
+      ctx.fillStyle = "#3fb950";
+      ctx.fill();
+      ctx.strokeStyle = "#aff5b4";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Hazards (dimmed/inactive during tutorial, bright/active after)
+    for (const h of state.hazards) {
+      ctx.beginPath();
+      ctx.arc(h.x, h.y, h.radius, 0, Math.PI * 2);
+      if (h.active) {
+        ctx.fillStyle = "#f85149";
+        ctx.fill();
+        ctx.strokeStyle = "#ffa198";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else {
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "rgba(248, 81, 73, 0.35)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
     }
 
     // Defense shield ring scaled by defense power
@@ -123,6 +212,18 @@
     ctx.fillStyle = "#e6edf3";
     ctx.fill();
     ctx.restore();
+
+    if (state.running && state.tutorial.active && !state.tutorial.firstInteractionDone) {
+      ctx.fillStyle = "rgba(19, 26, 38, 0.85)";
+      ctx.fillRect(canvas.width / 2 - 210, 22, 420, 34);
+      ctx.strokeStyle = "#58a6ff";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(canvas.width / 2 - 210, 22, 420, 34);
+      ctx.fillStyle = "#e6edf3";
+      ctx.font = "600 14px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Hint: Move pointer to collect the green battery cell", canvas.width / 2, 44);
+    }
 
     if (!state.running) {
       ctx.fillStyle = "rgba(11, 15, 23, 0.65)";
